@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>アオナギ オンライン</title>
+<meta name="claude:search" content="海辺の架空都市「青凪」を車と徒歩で自由に走り回る、オリジナルの3Dオープンワールド・オンラインゲーム。友達と同じ街に入り、レース、ふえ鬼、神輿争奪戦、花火合戦、配達で遊べる。コンビニや食堂、服屋などの店に入って食事・買い物・着替えができ、体力・スタミナ・空腹がある。町の人は日本語の声で話し、怒り、逃げ、けんかをする。6段階の手配と警察、店・銀行・ATM・現金輸送車などの強盗、銃と格闘もある。スマホのタッチ操作とキーボードに対応。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08242b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+</head>
+<body class="title">
+<canvas id="view"></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<div id="hud">
+  <div id="tl"><canvas id="mini" width="260" height="260" aria-label="地図を開く"></canvas><div id="where"><b id="zone">青凪</b><span><i id="clock">0:00</i><i id="online">ひとり</i></span></div></div>
+  <div id="vit" aria-label="体力・スタミナ・満腹"><p class="h"><svg viewBox="0 0 24 24"><path d="M12 20S4 14.5 4 9a4.2 4.2 0 018-2 4.2 4.2 0 018 2c0 5.5-8 11-8 11z"/></svg><i><em id="vh"></em><em id="va"></em></i></p><p class="s"><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg><i><em id="vs"></em></i></p><p class="f"><svg viewBox="0 0 24 24"><path d="M12 4c1.5 0 2.6 1 3.4 2.3l4.2 8.2c1 2-.4 4.5-2.6 4.5H7c-2.2 0-3.600-2.500-2.6-4.5l4.2-8.2C9.400 5 10.500 4 12 4zM9 19v-5h6v5"/></svg><i><em id="vf"></em></i></p></div>
+  <div id="mode"><b id="modeT"></b><span id="modeS"></span></div>
+  <div id="tr"><div id="money"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v10M8.5 10.5c2-2 5-2 7 0M8.5 14c2-2 5-2 7 0"/></svg><b id="coin">0</b></div><button id="bMenu" aria-label="メニュー"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div id="gain"></div></div>
+  <div id="stars" aria-live="polite"><div id="starL"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9z"/></svg></div><i id="starT"><em></em></i><div id="intel"></div></div>
+  <div id="job"><b id="jobT"></b><strong id="jobS"></strong><span id="jobA"></span><i id="jobB"><em id="jobP"></em></i></div>
+  <div id="heat"><b></b><span id="heatT"></span><i><em id="lock"></em></i></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="hitm"></div><div id="hurt"></div>
+  <div id="busyb"><span id="busyT"></span><i><em id="busyP"></em></i></div>
+  <div id="arr"><b>逮捕されそう!</b><span>ジャンプ連打でふりほどく</span><i><em id="arrP"></em></i></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="drift"><b id="driftS"></b><span id="driftM"></span></div>
+  <div id="target"><b id="tgT"></b><svg viewBox="0 0 20 12"><path d="M1 1l9 10 9-10z"/></svg></div>
+  <div id="speed"><div id="rpm"></div><b id="kmh">0</b><span>km/h <i id="gear">1</i></span><div id="nit"></div></div>
+  <div id="stick"><i></i></div><div id="stickHint"></div>
+  <div id="btns">
+    <button data-b="act" id="bAct"><svg viewBox="0 0 24 24"><path d="M9 11V5.6a1.5 1.5 0 013 0V11m0-1.2a1.5 1.5 0 013 0V11.6a1.5 1.5 0 013 0V15a6 6 0 01-6 6 6 6 0 01-5-2.7L4.4 15a1.5 1.5 0 012.5-1.7L9 15.2V11"/></svg><span id="actT">乗る</span></button>
+    <button data-b="act2" id="bAct2"><span id="act2T"></span></button>
+    <button data-b="jump" class="foot" id="jump"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/></svg><span>ジャンプ</span></button>
+    <button data-b="run" class="foot" id="run"><svg viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M12 5l7 7-7 7"/></svg><span>ダッシュ</span></button>
+    <button data-b="fire" id="fire"><svg viewBox="0 0 24 24"><path id="fireI" d=""/></svg><span id="fireT">なぐる</span></button>
+    <button data-b="aim" id="aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span id="aimT">構える</span></button>
+    <button id="weap" aria-label="武器をえらぶ"><svg viewBox="0 0 48 24"><path id="weapI" d=""/></svg><span id="weapT">素手</span></button>
+    <button data-b="reload" id="reload" aria-label="弾をこめる"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.2-5.1M19 3v4.5h-4.5"/></svg></button>
+    <button data-b="gas" class="car" id="gas"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 10.500l6-6 6 6M6 16l6-6 6 6"/></svg><span>アクセル</span></button>
+    <button data-b="brake" class="car" id="brake"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>ブレーキ</span></button>
+    <button data-b="hand" class="car" id="hand"><svg viewBox="0 0 24 24"><path d="M4 18c5 0 5-6 9-6s4 4 7-4M16 5l4 3-3 4"/></svg><span>ドリフト</span></button>
+    <button data-b="nitro" class="car" id="nitro"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2 1.600 2C11 8.500 10.500 6 12 3z"/></svg><span>ニトロ</span></button>
+  </div>
+  <div id="side"><button id="cam" aria-label="カメラ切り替え"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.500h6L17 8h3v10H4z"/><circle cx="12" cy="13" r="3.200"/></svg></button><button id="bChat" aria-label="ひとこと"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 3.500V16H4z"/></svg></button><button id="bEmote" class="foot" aria-label="身ぶり"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M4 7l6 3v5l-2 6M20 5l-6 5v5l2.500 6M10 10h4M10 15h4"/></svg></button><button data-b="horn" class="car" aria-label="クラクション"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l7 4V6l-7 4zM18 9c1.300 1.5 1.300 4.5 0 6"/></svg></button><button id="bBag" aria-label="持ち物"><svg viewBox="0 0 24 24"><path d="M6 9h12l1.2 11H4.800zM9 9V7a3 3 0 016 0v2"/></svg><u id="bagN"></u></button><button id="bHere" aria-label="道にもどる"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 117 7M5 12l-2.500-3M5 12l3.300-2"/></svg></button></div>
+  <div id="talk"><button data-b="greet">あいさつ</button><button data-b="taunt">挑発</button><button data-b="surr" id="surr">降参</button></div>
+  <div id="emotes"></div><div id="wpn"></div><div id="bag"></div>
+  <div id="dial"><p id="dialT"></p><canvas id="dialC" width="440" height="440"></canvas><div class="r"><button id="dialX" class="sub">やめる</button><button id="dialB">止める</button></div></div>
+  <button id="quit">やめる</button>
+</div>
+<form id="chat" autocomplete="off"><div id="quick"></div><div class="r"><input id="chatIn" maxlength="40" placeholder="ひとこと" enterkeyhint="send"><button>送る</button></div></form>
+<div id="toasts" aria-live="polite"></div>
+<div id="big"></div>
+<div id="invite"><p id="invT"></p><button id="invY">参加する</button><button id="invN" class="sub">今回はパス</button></div>
+<div id="board"><h2 id="boardT"></h2><div id="boardL"></div></div>
+
+<div id="title">
+  <div id="logo"><svg id="bell" viewBox="0 0 90 190" aria-hidden="true"><path class="s" d="M45 0v14"/><path class="g" d="M8 62a37 37 0 1174 0c0 9-3 17-8 24H16c-5-7-8-15-8-24z"/><path class="b" d="M11 74h68l-5 12H16z"/><circle class="b" cx="33" cy="47" r="8"/><circle class="b" cx="55" cy="40" r="5"/><path class="s" d="M45 86v30"/><path class="p" d="M29 116h32v66l-16-8-16 8z"/></svg><h1>アオナギ</h1><p>海辺の街を、みんなで走れ。</p></div>
+  <form id="start" autocomplete="off">
+    <label for="name">名前</label><input id="name" maxlength="10" placeholder="なまえ" enterkeyhint="done">
+    <button id="go" type="submit" disabled><span id="goT">街をつくっています</span><i id="bar"></i></button>
+    <button id="room" type="button" class="sub">合言葉で友達と集まる</button>
+    <div id="roomw"><label for="pass">合言葉</label><div class="r"><input id="pass" maxlength="20" placeholder="なつやすみ" enterkeyhint="go"><button type="submit" id="goRoom">入る</button></div><small>同じ合言葉を入れた人どうしが、同じ街に入れます</small></div>
+    <small id="net"></small>
+  </form>
+</div>
+<div id="scope"></div>
+<div id="sheet"><section><header><h2 id="shopT"></h2><b id="shopC"></b><nav id="tabs"><button data-t="play">あそぶ</button><button data-t="friends">友達</button><button data-t="map">地図</button><button data-t="garage">ガレージ</button><button data-t="look">きせかえ</button><button data-t="conf">設定</button></nav><button id="sheetX" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="body"></div></section></div>
+<div id="err"></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
