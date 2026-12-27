@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>p2p test</title>
+<pre id="o">starting…</pre>
+<script type="module">
+import { P2PTransport } from '../js/p2p.js';
+const o = document.getElementById('o'), code = 't' + Math.random().toString(36).slice(2, 8), st = {};
+const log = () => o.textContent = 'room ' + code + '\n' + Object.entries(st).map(([k, v]) => k + ': ' + v).join('\n');
+for (const n of ['A', 'B', 'C']) {
+  const t = await P2PTransport.open(); st[n] = 'joining'; log();
+  try {
+    await t.join(code, (l, me) => { st[n] = 'me=' + me.split('-').pop() + ' sees ' + l.map(p => p.d.name + '(' + (p.d.s || []).join(',') + ')').sort().join(' '); log(); }, () => { st[n] = 'LOST'; log(); });
+  } catch (e) { st[n] = 'join failed ' + e.message; log(); continue; }
+  let i = 0; setInterval(() => t.publish({ name: n, s: [++i] }), 500);
+  if (n === 'A') { t.publish({ name: 'A', s: [0], extra: 1 }); }
+}
+</script>
